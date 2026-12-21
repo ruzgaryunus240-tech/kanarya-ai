@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova - Fenerbahçe AI</title>
+<style>
+body {
+  margin: 0;
+  background: #101522;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding: 25px 15px;
+}
+h1 { color: #ffda00; font-size: 38px; }
+.subtitle { color: #fff; }
+.panel {
+  background: #202b40;
+  border-radius: 18px;
+  padding: 20px;
+  margin: 18px auto;
+  max-width: 500px;
+}
+button {
+  background: #ffda00;
+  color: #102044;
+  border: none;
+  border-radius: 25px;
+  padding: 15px 22px;
+  font-size: 17px;
+  font-weight: bold;
+  margin: 8px;
+}
+#answer {
+  background: #151e30;
+  padding: 18px;
+  border-radius: 12px;
+  min-height: 55px;
+  line-height: 1.5;
+}
+#status { color: #ffda00; margin: 15px; }
+</style>
+</head>
+<body>
+
+<h1>💛💙 NOVA</h1>
+<p class="subtitle">Deine Fenerbahçe-Expertin & persönliche KI</p>
+
+<div class="panel">
+  <h2>Merhaba! Ich bin Nova.</h2>
+  <p>Deine Expertin für Fenerbahçe und deine persönliche Assistentin.</p>
+  <div id="status">Nova ist bereit</div>
+  <button onclick="listen()">🎙️ Mit Nova sprechen</button>
+  <div id="answer">Wie kann ich dir helfen?</div>
+</div>
+
+<script>
+function speak(text) {
+  speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.lang = "de-DE";
+  msg.rate = 0.95;
+  speechSynthesis.speak(msg);
+}
+
+function respond(question) {
+  const q = question.toLowerCase();
+  let answer;
+
+  if (q.includes("fener") || q.includes("fenerbahçe")) {
+    answer = "Fenerbahçe ist ein traditionsreicher Sportverein aus Istanbul. Gelb und Dunkelblau sind unsere Vereinsfarben! Was möchtest du über Fenerbahçe wissen? Zum Beispiel Geschichte, Spieler oder Spiele?";
+  } else if (q.includes("wer bist du")) {
+    answer = "Ich bin Nova, deine persönliche Assistentin und Fenerbahçe-Expertin!";
+  } else if (q.includes("hallo") || q.includes("merhaba")) {
+    answer = "Merhaba! Schön, dass du da bist. Wie kann ich dir helfen?";
+  } else {
+    answer = "Ich bin Nova. Ich kann dir bei persönlichen Fragen helfen. Für aktuelle Informationen über Fenerbahçe benötige ich noch eine Verbindung zu einem KI-Modell und aktuellen Informationsquellen.";
+  }
+
+  document.getElementById("answer").innerText = answer;
+  speak(answer);
+}
+
+function listen() {
+  const API = window.SpeechRecognition ||
+              window.webkitSpeechRecognition;
+
+  if (!API) {
+    document.getElementById("status").innerText =
+      "Spracherkennung wird hier nicht unterstützt.";
+    return;
+  }
+
+  const recognition = new API();
+  recognition.lang = "de-DE";
+
+  document.getElementById("status").innerText =
+    "Nova hört zu...";
+
+  recognition.onresult = function(event) {
+    const question = event.results[0][0].transcript;
+    document.getElementById("status").innerText =
+      "Nova denkt nach...";
+    respond(question);
+    document.getElementById("status").innerText =
+      "Nova ist bereit";
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "Bitte versuche es noch einmal.";
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
